@@ -20,7 +20,9 @@ def reset(con, rows: list[dict]) -> None:
         deleted boolean not null default false,
         updated_at timestamptz not null default clock_timestamp())""")
     with con.cursor() as cur:
-        cur.executemany("insert into articles (id, title, body, topic) values (%(id)s, %(title)s, %(body)s, %(topic)s)",
+        # loaded yesterday, so today's edits are the only recent rows
+        cur.executemany("insert into articles (id, title, body, topic, updated_at) "
+                        "values (%(id)s, %(title)s, %(body)s, %(topic)s, now() - interval '1 day')",
                         rows)
 
 
