@@ -24,15 +24,29 @@ def articles(per_topic: int = 60, seed: int = 0) -> list[dict]:
     for topic, (title, words) in TOPICS.items():
         for k in range(per_topic):
             kw = rng.sample(words, 3)
+            other = rng.choice([t for t in TOPICS if t != topic])
+            see_also = rng.sample(TOPICS[other][1], 2)
             body = " ".join([f"This article explains {title}.", f"It covers {kw[0]}, {kw[1]} and {kw[2]}.",
-                             *rng.sample(FILLER, 3)])
+                             *rng.sample(FILLER, 3), f"See also: {see_also[0]} and {see_also[1]}."])
             rows.append({"id": i, "title": f"{title.capitalize()}: {kw[0]} ({k + 1})", "body": body, "topic": topic})
             i += 1
     return rows
 
 
-# (query, topic whose articles are the right answers)
+# (query, topic or topics whose articles are the right answers)
+# Queries are phrased the way customers write, not the way articles are titled: other word forms, words the
+# articles don't use, and words that appear in "see also" lines of other topics.
 QUERIES = [
+    ("charged for data when I travelled", "roaming"),
+    ("activating a new esim on my phone", "esim"),
+    ("moving my number to you", "porting"),
+    ("my bill is higher than usual", "billing"),
+    ("forgot my voicemail password", "voicemail"),
+    ("which phones support 5g", "5g"),
+    ("share my data with a laptop", "hotspot"),
+    ("someone took my phone", "lost_phone"),
+    ("transfer phone number to a new phone", ("esim", "porting")),  # genuinely either
+    ("account number needed", "porting"),
     ("using my phone while travelling overseas", "roaming"),
     ("international roaming daily pass", "roaming"),
     ("how to activate esim with qr code", "esim"),
